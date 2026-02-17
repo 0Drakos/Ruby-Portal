@@ -1,0 +1,40 @@
+<div id="chat-popup" class="chat-popup hidden" onmousedown="startDrag(event)">
+  <div class="chat-popup-header" style="cursor:move;">
+    <span id="chat-popup-title"></span>
+    <button type="button" class="chat-popup-close" onclick="closeChatPopup()">×</button>
+  </div>
+  <div id="chat-popup-messages" class="chat-popup-messages">
+   
+  </div>
+  <div id="chat-popup-form" class="chat-popup-form">
+ 
+  </div>
+</div>
+<script>
+let isDragging = false, dragOffsetX = 0, dragOffsetY = 0;
+function startDrag(e) {
+  const popup = document.getElementById('chat-popup');
+  if (e.target.closest('.chat-popup-header')) {
+    isDragging = true;
+    dragOffsetX = e.clientX - popup.offsetLeft;
+    dragOffsetY = e.clientY - popup.offsetTop;
+    document.addEventListener('mousemove', dragMove);
+    document.addEventListener('mouseup', stopDrag);
+  }
+}
+function dragMove(e) {
+  if (isDragging) {
+    const popup = document.getElementById('chat-popup');
+    popup.style.left = (e.clientX - dragOffsetX) + 'px';
+    popup.style.top = (e.clientY - dragOffsetY) + 'px';
+    popup.style.right = '';
+    popup.style.bottom = '';
+    popup.style.position = 'fixed';
+  }
+}
+function stopDrag() {
+  isDragging = false;
+  document.removeEventListener('mousemove', dragMove);
+  document.removeEventListener('mouseup', stopDrag);
+}
+</script>

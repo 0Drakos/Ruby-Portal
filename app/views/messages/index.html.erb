@@ -1,0 +1,71 @@
+<p style="color: green"><%= notice %></p>
+
+<% content_for :title, "Messages" %>
+
+
+
+
+<div class="forum-layout">
+  <div class="sidebar">
+    <%= link_to "New group", new_group_messages_path, class: "new-group-btn" %>
+    <%= link_to "New message", new_message_path, class: "new-message-btn" %>
+    <%= link_to 'Back to Dashboard', dashboard_index_path, class: 'back-dashboard-btn' %>
+  </div>
+  <main class="dashboard-main" style="display: flex; flex-direction: row; align-items: flex-start;">
+    <div style="min-width: 220px; max-width: 300px; margin-right: 2.5rem;">
+      <h1 style="margin-bottom: 1.5rem;">Messages</h1>
+      <div class="dashboard-container" style="background:none;box-shadow:none;border:none;padding:0;margin:0;min-width:0;max-width:none;">
+        <div class="conversation-list">
+          <% if @conversations.any? %>
+            <% @conversations.each do |conversation| %>
+              <div style="margin-bottom: 0.7rem; display: flex; align-items: center; gap: 0.7rem;">
+                <a href="#" class="user-chat-link" onclick="openChatPopup(<%= conversation.id %>, '<%= j(conversation.group ? (conversation.name.presence || 'Group Chat') : (conversation.users.where.not(id: current_user.id).first&.username || 'Unknown user')) %>'); return false;">
+                  <% if conversation.group %>
+                    <span>Group: <%= conversation.name.presence || 'Unnamed Group' %></span>
+                  <% else %>
+                    <% other_user = conversation.users.where.not(id: current_user.id).first %>
+                    <span><%= other_user&.username || 'Unknown user' %></span>
+                  <% end %>
+                </a>
+                <% if conversation.group %>
+                  <%= link_to 'Edit', conversation_path(conversation), class: 'edit-group-link', style: 'font-size:0.95rem;color:#b11226;text-decoration:underline;' %>
+                  <%= button_to 'Leave', leave_group_conversation_path(conversation), method: :post, class: 'edit-group-link', style: 'font-size:0.95rem;color:#b11226;text-decoration:underline;background:none;border:none;padding:0;margin-left:0.7rem;cursor:pointer;' %>
+                <% end %>
+              </div>
+            <% end %>
+          <% else %>
+            <div class="no-messages">No conversations found.</div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    <div style="flex:1;"></div>
+  </main>
+</div>
+
+<%= render 'messages/chat_popup' %>
+
+<script>
+  function openChatPopup(conversationId, title) {
+    const popup = document.getElementById('chat-popup');
+    popup.classList.remove('hidden');
+    popup.style.bottom = '40px';
+    popup.style.right = '40px';
+    popup.style.left = '';
+    popup.style.top = '';
+    popup.style.position = 'fixed';
+    document.getElementById('chat-popup-title').textContent = title;
+   
+    fetch(`/messages/${conversationId}/popup`).then(r => r.text()).then(html => {
+      document.getElementById('chat-popup-messages').innerHTML = html;
+    });
+   
+    fetch(`/messages/${conversationId}/form`).then(r => r.text()).then(html => {
+      document.getElementById('chat-popup-form').innerHTML = html;
+    });
+  }
+  function closeChatPopup() {
+    document.getElementById('chat-popup').classList.add('hidden');
+  
+  }
+</script>

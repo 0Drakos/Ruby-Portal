@@ -1,0 +1,14 @@
+<% content_for :title, "New chat" %>
+<% content_for :body_class, "messages-new-page" %>
+
+<div class="create-chat-container">
+  <h1>New chat</h1>
+
+  <%= render "form", message: @message %>
+
+  <br>
+
+  <div>
+    <%= link_to "Back to messages", messages_path, class: "back-dashboard-btn" %>
+  </div>
+</div>

@@ -1,0 +1,14 @@
+<% content_for :title, "New group" %>
+<% content_for :body_class, "conversations-new-page" %>
+
+<div class="create-group-container">
+  <h1>New group</h1>
+
+  <%= render "form", conversation: @conversation %>
+
+  <br>
+
+  <div>
+    <%= link_to "Back to messages", messages_path %>
+  </div>
+</div>

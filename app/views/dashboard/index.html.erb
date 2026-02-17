@@ -1,0 +1,66 @@
+<div class="forum-layout">
+	<aside class="sidebar">
+		<div class="user-info">
+			<div class="avatar">
+				<span><%= current_user.username[0].upcase rescue 'U' %></span>
+			</div>
+			<div class="username"><%= current_user.username.presence || current_user.email %></div>
+		</div>
+		<nav class="sidebar-nav">
+			<%= link_to 'Your Posts', posts_path, class: 'sidebar-link' %>
+			<%= link_to 'Messages', messages_path, class: 'sidebar-link' %>
+			<%= link_to 'Logout', logout_path, class: 'sidebar-link' %>
+		</nav>
+	</aside>
+	<main class="dashboard-main">
+		<form class="search-posts-form" action="<%= dashboard_index_path %>" method="get">
+			<input type="text" name="q" placeholder="Search posts..." value="<%= params[:q] %>" class="search-posts-input" />
+			<select name="search_type" class="search-type-select">
+				<option value="all" <%= 'selected' if params[:search_type] == 'all' %>>Title & Tags</option>
+				<option value="title" <%= 'selected' if params[:search_type] == 'title' %>>Title Only</option>
+				<option value="tags" <%= 'selected' if params[:search_type] == 'tags' %>>Tags Only</option>
+			</select>
+			<button type="submit" class="search-posts-btn">Search</button>
+		</form>
+		<% if params[:q].present? %>
+			<div class="search-message">Showing results for: <strong><%= params[:q] %></strong> (<%= params[:search_type] == 'title' ? 'Title' : params[:search_type] == 'tags' ? 'Tags' : 'Title & Tags' %>)</div>
+		<% end %>
+		<div class="recent-posts">
+			<% posts =
+				if params[:q].present? && params[:search_type] == 'title'
+					Post.where("instr(LOWER(title), ?)>0", params[:q].to_s.downcase).order(created_at: :desc).limit(5)
+				elsif params[:q].present? && params[:search_type] == 'tags'
+					tag_terms = params[:q].to_s.downcase.split
+					posts = Post.all
+					tag_terms.each do |term|
+						posts = posts.where("instr(LOWER(tags), ?)>0", term)
+					end
+					posts = posts.order(created_at: :desc).limit(5)
+				elsif params[:q].present?
+					Post.where("instr(LOWER(title), ?)>0 OR instr(LOWER(tags), ?)>0", params[:q].to_s.downcase, params[:q].to_s.downcase).order(created_at: :desc).limit(5)
+				else
+					Post.order(created_at: :desc).limit(5)
+				end
+			%>
+			<% if params[:q].present? && posts.empty? %>
+				<div class="no-posts-message">Δεν βρέθηκαν posts με αυτόν τον τίτλο ή tags.</div>
+			<% else %>
+				<% posts.each do |post| %>
+					<div class="recent-post-card">
+						<div class="recent-post-user"><%= post.user.username.presence || post.user.email %></div>
+						<div class="recent-post-title"><%= post.title %></div>
+						<div class="recent-post-content"><%= truncate(post.content, length: 80) %></div>
+						<% if post.tags.present? %>
+							<div class="recent-post-tags">
+								<% post.tags.split(',').map(&:strip).each do |tag| %>
+									<span class="recent-post-tag"><%= tag %></span>
+								<% end %>
+							</div>
+						<% end %>
+						<div class="recent-post-date"><%= post.created_at.strftime('%d/%m/%Y %H:%M') %></div>
+					</div>
+				<% end %>
+			<% end %>
+		</div>
+	</main>
+</div>

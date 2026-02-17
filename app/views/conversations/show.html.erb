@@ -1,0 +1,19 @@
+<p style="color: green"><%= notice %></p>
+
+
+<div class="add-user-to-group-container">
+  <h2>Add user to group</h2>
+  <%= form_with url: add_user_conversation_path(@conversation), method: :post, local: true do |form| %>
+    <%= form.label :username, "Username" %>
+    <%= form.text_field :username %>
+    <%= form.submit "Add user", class: "create-conversation-btn" %>
+  <% end %>
+  <% if flash[:add_user_error] %>
+    <div style="color: red"><%= flash[:add_user_error] %></div>
+  <% elsif flash[:add_user_success] %>
+    <div style="color: green"><%= flash[:add_user_success] %></div>
+  <% end %>
+  <div style="margin-top:2rem;">
+    <%= link_to "Back to messages", messages_path, class: "back-dashboard-btn" %>
+  </div>
+</div>

@@ -1,0 +1,12 @@
+<% messages.each do |msg| %>
+	<div class="message-bubble <%= 'own-message' if msg.user == current_user %>">
+		<div class="message-user">
+			<%= msg.user.username.presence || msg.user.email %>
+		</div>
+		<div class="message-content"><%= msg.content %></div>
+		<div class="message-date"><%= msg.created_at.strftime('%d/%m/%Y %H:%M') %></div>
+	</div>
+<% end %>
+<% if messages.empty? %>
+	<div class="no-messages">No messages yet.</div>
+<% end %>

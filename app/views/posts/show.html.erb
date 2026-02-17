@@ -1,0 +1,15 @@
+<div class="dashboard-main">
+  <h1><%= @post.title %></h1>
+  <div class="post-content">
+    <p><%= simple_format(@post.content) %></p>
+    <% if @post.tags.present? %>
+      <div class="post-tags">
+        <strong>Tags:</strong> <%= @post.tags %>
+      </div>
+    <% end %>
+  </div>
+  <div class="post-actions">
+    <%= link_to 'Edit', edit_post_path(@post), class: 'post-action' %>
+    <%= link_to 'Back', posts_path, class: 'post-action' %>
+  </div>
+</div>
